@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TalentGOLD — Магазин голды</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elev: #121722;
+      --card: #161c28;
+      --card-2: #1c2433;
+      --text: #f3f6fb;
+      --muted: #93a0b4;
+      --border: #263144;
+      --accent: #f5b942;
+      --accent-soft: rgba(245, 185, 66, 0.14);
+      --accent-text: #111318;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+    }
+
+    body[data-theme="emerald"] {
+      --bg: #071210;
+      --bg-elev: #0d1d1a;
+      --card: #112622;
+      --card-2: #17322d;
+      --border: #21453e;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+      --accent-text: #06211d;
+    }
+
+    body[data-theme="cobalt"] {
+      --bg: #070d1a;
+      --bg-elev: #0d1629;
+      --card: #121e36;
+      --card-2: #192846;
+      --border: #253a63;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.15);
+      --accent-text: #081529;
+    }
+
+    body[data-theme="crimson"] {
+      --bg: #14090c;
+      --bg-elev: #1f0e13;
+      --card: #281319;
+      --card-2: #331820;
+      --border: #4a232e;
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.15);
+      --accent-text: #24070d;
+    }
+
+    body[data-theme="amethyst"] {
+      --bg: #0f0a17;
+      --bg-elev: #181024;
+      --card: #211630;
+      --card-2: #2a1d3d;
+      --border: #3d2a59;
+      --accent: #c084fc;
+      --accent-soft: rgba(192, 132, 252, 0.15);
+      --accent-text: #190929;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-bottom: 88px;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ok);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    body.anim-on .panel.active {
+      animation: fadeUp 0.22s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, button {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .field { margin-bottom: 12px; }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:active { transform: scale(0.97); }
+
+    .rate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .rate-btn {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .rate-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .rate-val { font-size: 15px; font-weight: 800; color: var(--accent); }
+    .rate-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .promo-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .promo-input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .promo-apply-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .promo-msg {
+      margin-top: 6px;
+      font-size: 12px;
+      min-height: 16px;
+    }
+
+    .promo-msg.ok { color: var(--ok); }
+    .promo-msg.err { color: var(--danger); }
+
+    .pay-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .pay-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+
+    .pay-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pay-meta { min-width: 0; flex: 1; }
+    .pay-name { font-size: 14px; font-weight: 700; }
+    .pay-sub {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .copy-mini {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .summary-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .row strong { color: var(--text); }
+    .row.total {
+      border-top: 1px dashed var(--border);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .row.total strong { color: var(--accent); font-size: 18px; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .theme-swatch {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-swatch.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .order-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .order-meta { color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      font-size: 13px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      word-break: break-all;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(18, 23, 34, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 120;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show { display: block; }
+
+    .err-bar {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body class="anim-on" data-theme="gold">
+  <div class="app">
+    <div id="errBar" class="err-bar"></div>
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-badge">TG</div>
+        <div>
+          <h1 class="brand-title">TalentGOLD</h1>
+          <div class="brand-sub">Покупка голды · Вывод с покрытием 20%</div>
+        </div>
+      </div>
+      <div class="status-pill">Онлайн</div>
+    </header>
+
+    <!-- TAB 1: BUY -->
+    <section id="panel-buy" class="panel active" role="tabpanel">
+      <div class="card">
+        <h2 class="card-title">Покупка голды</h2>
+
+        <div class="field">
+          <label for="goldAmount">Количество голды (G)</label>
+          <input id="goldAmount" type="number" min="1" step="1" value="500" inputmode="numeric" />
+          <div class="chips">
+            <button type="button" class="chip" data-gold="100">100 G</button>
+            <button type="button" class="chip" data-gold="500">500 G</button>
+            <button type="button" class="chip" data-gold="1000">1 000 G</button>
+            <button type="button" class="chip" data-gold="3000">3 000 G</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Курс (₽ за 1 G)</label>
+          <div class="rate-grid">
+            <button type="button" class="rate-btn active" data-rate="0.75">
+              <div class="rate-val">0.75 ₽</div>
+              <div class="rate-desc">Выгодный курс</div>
+            </button>
+            <button type="button" class="rate-btn" data-rate="0.85">
+              <div class="rate-val">0.85 ₽</div>
+              <div class="rate-desc">Стандартный курс</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="promoInput">Промокод</label>
+          <div class="promo-row">
+            <input id="promoInput" class="promo-input" type="text" placeholder="Введите TALENT10" autocomplete="off" />
+            <button type="button" id="applyPromoBtn" class="promo-apply-btn">Применить</button>
+          </div>
+          <div id="promoMsg" class="promo-msg"></div>
+        </div>
+
+        <div class="field">
+          <label>Способ оплаты</label>
+          <div class="pay-list" id="payList">
+            <button type="button" class="pay-item active" data-method="sbp">
+              <div class="pay-meta">
+                <div class="pay-name">СБП</div>
+                <div class="pay-sub">+79137695328</div>
+              </div>
+              <span class="copy-mini" data-copy="+79137695328">Копировать</span>
+            </button>
+
+            <button type="button" class="pay-item" data-method="stars">
+              <div class="pay-meta">
+                <div class="pay-name">Telegram Stars</div>
+                <div class="pay-sub">@patimaking</div>
+              </div>
+              <span class="copy-mini" data-copy="@patimaking">Копировать</span>
+            </button>
+
+            <button type="button" class="pay-item" data-method="ton">
+              <div class="pay-meta">
+                <div class="pay-name">Криптовалюта (TON)</div>
+                <div class="pay-sub">UQDFMJcqkQPA4kE90jVuFjV1zJH3Xe3FvhkNIqvCa--fgHb-</div>
+              </div>
+              <span class="copy-mini" data-copy="UQDFMJcqkQPA4kE90jVuFjV1zJH3Xe3FvhkNIqvCa--fgHb-">Копировать</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div class="row"><span>Сумма без скидки</span><strong id="subTotalRub">375.00 ₽</strong></div>
+          <div class="row"><span>Скидка по промокоду</span><strong id="discountRub">0.00 ₽</strong></div>
+          <div class="row total"><span>К оплате</span><strong id="totalRub">375.00 ₽</strong></div>
+        </div>
+
+        <button type="button" id="createOrderBtn" class="btn-primary">Перейти к оплате</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: ORDERS -->
+    <section id="panel-orders" class="panel" role="tabpanel">
+      <div class="card">
+        <div class="card-title">
+          <span>История заказов</span>
+          <button type="button" id="clearOrdersBtn" class="copy-mini">Очистить</button>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETTINGS + WITHDRAW -->
+    <section id="panel-settings" class="panel" role="tabpanel">
+      <div class="card">
+        <h2 class="card-title">Вывод голды (комиссия 20% на нас)</h2>
+
+        <div class="field">
+          <label for="withdrawNet">Сколько хотите получить чистыми (G)</label>
+          <input id="withdrawNet" type="number" min="1" step="1" value="500" inputmode="numeric" />
+        </div>
+
+        <div class="summary-box">
+          <div class="row"><span>Получите чистыми</span><strong id="wdNetShow">500 G</strong></div>
+          <div class="row"><span>Комиссия рынка (20%, покрываем)</span><strong id="wdFeeShow">+100 G</strong></div>
+          <div class="row total"><span>Выставить скин за</span><strong id="wdListShow">600 G</strong></div>
+          <button type="button" id="copyListPriceBtn" class="btn-secondary" style="margin-top:10px;">
+            Скопировать сумму выставления (600 G)
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="skinName">Название скина</label>
+          <input id="skinName" type="text" placeholder="Например: AKR Treasure Hunter" />
+        </div>
+
+        <div class="field">
+          <label for="skinPattern">Паттерн</label>
+          <input id="skinPattern" type="text" placeholder="Например: 742" />
+        </div>
+
+        <div class="field">
+          <label for="playerId">ID игрока</label>
+          <input id="playerId" type="text" placeholder="Например: 123456789" />
+        </div>
+
+        <button type="button" id="submitWithdrawBtn" class="btn-primary">Оформить заявку на вывод</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Оформление</h2>
+        <label>Цветовая тема</label>
+        <div class="theme-grid" id="themeGrid">
+          <button type="button" class="theme-swatch active" data-theme="gold">
+            <span class="dot" style="background:#f5b942"></span>Gold
+          </button>
+          <button type="button" class="theme-swatch" data-theme="emerald">
+            <span class="dot" style="background:#2dd4bf"></span>Emerald
+          </button>
+          <button type="button" class="theme-swatch" data-theme="cobalt">
+            <span class="dot" style="background:#60a5fa"></span>Cobalt
+          </button>
+          <button type="button" class="theme-swatch" data-theme="crimson">
+            <span class="dot" style="background:#fb7185"></span>Crimson
+          </button>
+          <button type="button" class="theme-swatch" data-theme="amethyst">
+            <span class="dot" style="background:#c084fc"></span>Amethyst
+          </button>
+        </div>
+
+        <div class="toggle-row">
+          <span>Анимации интерфейса</span>
+          <input id="animToggle" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--accent);" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INFO -->
+    <section id="panel-info" class="panel" role="tabpanel">
+      <div class="card">
+        <h2 class="card-title">Реквизиты для оплаты</h2>
+
+        <div class="order-card">
+          <div class="order-top">
+            <span>СБП</span>
+            <button type="button" class="copy-mini" data-copy="+79137695328">Копировать</button>
+          </div>
+          <div class="mono">+79137695328</div>
+        </div>
+
+        <div class="order-card">
+          <div class="order-top">
+            <span>Telegram Stars</span>
+            <button type="button" class="copy-mini" data-copy="@patimaking">Копировать</button>
+          </div>
+          <div class="mono">@patimaking</div>
+        </div>
+
+        <div class="order-card">
+          <div class="order-top">
+            <span>Криптовалюта (TON)</span>
+            <button type="button" class="copy-mini" data-copy="UQDFMJcqkQPA4kE90jVuFjV1zJH3Xe3FvhkNIqvCa--fgHb-">Копировать</button>
+          </div>
+          <div class="mono">UQDFMJcqkQPA4kE90jVuFjV1zJH3Xe3FvhkNIqvCa--fgHb-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Условия</h2>
+        <div class="order-meta">
+          • Промокод <strong>TALENT10</strong> даёт скидку <strong>10%</strong> на покупку.<br />
+          • При выводе голды мы покрываем <strong>20% комиссии</strong> рынка: например, чтобы получить <strong>500 G</strong>, скин выставляется за <strong>600 G</strong>.<br />
+          • Все заявки сохраняются локально во вкладке «Заказы».
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Навигация">
+    <div class="bottom-nav-inner" id="navBar">
+      <button type="button" class="nav-btn active" data-tab="buy" aria-selected="true">
+        <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>Покупка</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="orders" aria-selected="false">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+        <span>Заказы</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings" aria-selected="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Настройки</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="info" aria-selected="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>Инфо</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Payment Modal -->
+  <div id="payModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="card-title">
+        <span>Оплата заказа</span>
+        <span id="modalTimer" class="badge">10:00</span>
+      </div>
+      <div class="summary-box">
+        <div class="row"><span>Объём</span><strong id="mGold">500 G</strong></div>
+        <div class="row"><span>Способ</span><strong id="mMethod">СБП</strong></div>
+        <div class="row total"><span>К оплате</span><strong id="mTotal">375.00 ₽</strong></div>
+      </div>
+      <div class="order-card" style="margin-bottom:12px;">
+        <div class="order-top">
+          <span>Реквизит</span>
+          <button type="button" id="mCopyReqBtn" class="copy-mini">Копировать</button>
+        </div>
+        <div id="mReq" class="mono">+79137695328</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="mCloseBtn" class="btn-secondary">Закрыть</button>
+        <button type="button" id="mConfirmBtn" class="btn-primary">Я оплатил</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Скопировано</div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        orders: 'talentgold_orders_v5',
+        theme: 'talentgold_theme_v5',
+        anim: 'talentgold_anim_v5',
+        playerId: 'talentgold_player_id_v5'
+      };
+
+      const PAY_METHODS = {
+        sbp: { name: 'СБП', req: '+79137695328' },
+        stars: { name: 'Telegram Stars', req: '@patimaking' },
+        ton: { name: 'Криптовалюта (TON)', req: 'UQDFMJcqkQPA4kE90jVuFjV1zJH3Xe3FvhkNIqvCa--fgHb-' }
+      };
+
+      const VALID_TABS = ['buy', 'orders', 'settings', 'info'];
+
+      const state = {
+        rate: 0.75,
+        method: 'sbp',
+        promoApplied: false,
+        orders: [],
+        timerId: null,
+        timerSec: 600
+      };
+
+      window.addEventListener('error', function (e) {
+        const bar = document.getElementById('errBar');
+        if (bar) {
+          bar.style.display = 'block';
+          bar.textContent = 'Ошибка: ' + (e.message || 'неизвестная ошибка');
+        }
+      });
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._tid);
+        t._tid = setTimeout(function () { t.classList.remove('show'); }, 1800);
+      }
+
+      function copyText(text) {
+        const val = String(text || '');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(function () {
+            showToast('Скопировано: ' + (val.length > 18 ? val.slice(0, 18) + '…' : val));
+          }).catch(function () { fallbackCopy(val); });
+        } else {
+          fallbackCopy(val);
+        }
+      }
+
+      function fallbackCopy(val) {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+        showToast('Скопировано');
+      }
+
+      function initTelegram() {
+        try {
+          if (window.Telegram && window.Telegram.WebApp) {
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            if (typeof tg.expand === 'function') tg.expand();
+          }
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          const savedOrders = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || '[]');
+          state.orders = Array.isArray(savedOrders) ? savedOrders : [];
+        } catch (_) {
+          state.orders = [];
+        }
+
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'gold';
+        applyTheme(savedTheme);
+
+        const savedAnim = localStorage.getItem(STORAGE_KEYS.anim);
+        const animOn = savedAnim !== '0';
+        document.body.classList.toggle('anim-on', animOn);
+        const animToggle = document.getElementById('animToggle');
+        if (animToggle) animToggle.checked = animOn;
+
+        const savedId = localStorage.getItem(STORAGE_KEYS.playerId) || '';
+        const pid = document.getElementById('playerId');
+        if (pid && savedId) pid.value = savedId;
+      }
+
+      function saveOrders() {
+        try { localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders)); } catch (_) {}
+      }
+
+      function applyTheme(theme) {
+        const allowed = ['gold', 'emerald', 'cobalt', 'crimson', 'amethyst'];
+        const chosen = allowed.indexOf(theme) !== -1 ? theme : 'gold';
+        document.body.setAttribute('data-theme', chosen);
+        try { localStorage.setItem(STORAGE_KEYS.theme, chosen); } catch (_) {}
+        document.querySelectorAll('.theme-swatch').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.theme === chosen);
+        });
+      }
+
+      function switchTab(tab) {
+        if (VALID_TABS.indexOf(tab) === -1) return;
+        VALID_TABS.forEach(function (name) {
+          const panel = document.getElementById('panel-' + name);
+          if (panel) {
+            panel.classList.toggle('active', name === tab);
+            panel.style.display = name === tab ? 'block' : 'none';
+          }
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          const isActive = btn.dataset.tab === tab;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        if (tab === 'orders') renderOrders();
+      }
+
+      function calcBuy() {
+        const goldInput = document.getElementById('goldAmount');
+        const gold = Math.max(0, Math.floor(Number(goldInput && goldInput.value) || 0));
+        const sub = gold * state.rate;
+        const disc = state.promoApplied ? sub * 0.1 : 0;
+        const total = Math.max(0, sub - disc);
+
+        const elSub = document.getElementById('subTotalRub');
+        const elDisc = document.getElementById('discountRub');
+        const elTotal = document.getElementById('totalRub');
+        if (elSub) elSub.textContent = sub.toFixed(2) + ' ₽';
+        if (elDisc) elDisc.textContent = (disc > 0 ? '-' : '') + disc.toFixed(2) + ' ₽';
+        if (elTotal) elTotal.textContent = total.toFixed(2) + ' ₽';
+
+        return { gold, sub, disc, total };
+      }
+
+      function calcWithdraw() {
+        const input = document.getElementById('withdrawNet');
+        const net = Math.max(0, Math.floor(Number(input && input.value) || 0));
+        const listPrice = Math.ceil(net * 1.2);
+        const fee = listPrice - net;
+
+        const elNet = document.getElementById('wdNetShow');
+        const elFee = document.getElementById('wdFeeShow');
+        const elList = document.getElementById('wdListShow');
+        const copyBtn = document.getElementById('copyListPriceBtn');
+
+        if (elNet) elNet.textContent = net + ' G';
+        if (elFee) elFee.textContent = '+' + fee + ' G';
+        if (elList) elList.textContent = listPrice + ' G';
+        if (copyBtn) copyBtn.textContent = 'Скопировать сумму выставления (' + listPrice + ' G)';
+
+        return { net, fee, listPrice };
+      }
+
+      function renderOrders() {
+        const list = document.getElementById('ordersList');
+        if (!list) return;
+        if (!state.orders.length) {
+          list.innerHTML = '<div class="empty-state">Заказов пока нет. Оформите покупку или заявку на вывод.</div>';
+          return;
+        }
+        list.innerHTML = state.orders.map(function (o) {
+          if (o.type === 'withdraw') {
+            return (
+              '<div class="order-card">' +
+                '<div class="order-top"><span>Вывод ' + o.net + ' G</span><span class="badge">Выставить: ' + o.listPrice + ' G</span></div>' +
+                '<div class="order-meta">' +
+                  'Скин: <strong>' + escapeHtml(o.skin) + '</strong><br/>' +
+                  'Паттерн: <strong>' + escapeHtml(o.pattern) + '</strong> · ID: <strong>' + escapeHtml(o.playerId) + '</strong><br/>' +
+                  'Комиссия покрыта: +' + o.fee + ' G · ' + escapeHtml(o.time) +
+                '</div>' +
+              '</div>'
+            );
+          }
+          return (
+            '<div class="order-card">' +
+              '<div class="order-top"><span>Покупка ' + o.gold + ' G</span><span class="badge">' + o.total.toFixed(2) + ' ₽</span></div>' +
+              '<div class="order-meta">' +
+                'Оплата: <strong>' + escapeHtml(o.methodName) + '</strong><br/>' +
+                'Курс: ' + o.rate + ' ₽ · Промокод: ' + (o.promo ? 'TALENT10' : 'нет') + '<br/>' +
+                escapeHtml(o.time) +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function openPayModal() {
+        const calc = calcBuy();
+        if (calc.gold <= 0) {
+          showToast('Укажите количество голды');
+          return;
+        }
+        const m = PAY_METHODS[state.method] || PAY_METHODS.sbp;
+        document.getElementById('mGold').textContent = calc.gold + ' G';
+        document.getElementById('mMethod').textContent = m.name;
+        document.getElementById('mTotal').textContent = calc.total.toFixed(2) + ' ₽';
+        document.getElementById('mReq').textContent = m.req;
+        document.getElementById('payModal').classList.add('open');
+
+        clearInterval(state.timerId);
+        state.timerSec = 600;
+        updateTimerText();
+        state.timerId = setInterval(function () {
+          state.timerSec -= 1;
+          if (state.timerSec <= 0) {
+            closePayModal();
+            return;
+          }
+          updateTimerText();
+        }, 1000);
+      }
+
+      function updateTimerText() {
+        const mm = String(Math.floor(state.timerSec / 60)).padStart(2, '0');
+        const ss = String(state.timerSec % 60).padStart(2, '0');
+        const el = document.getElementById('modalTimer');
+        if (el) el.textContent = mm + ':' + ss;
+      }
+
+      function closePayModal() {
+        clearInterval(state.timerId);
+        const modal = document.getElementById('payModal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      function bindEvents() {
+        const navBar = document.getElementById('navBar');
+        if (navBar) {
+          navBar.addEventListener('click', function (e) {
+            const btn = e.target.closest('.nav-btn');
+            if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
+          });
+        }
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+        });
+
+        document.addEventListener('click', function (e) {
+          const copyBtn = e.target.closest('[data-copy]');
+          if (copyBtn) {
+            e.stopPropagation();
+            copyText(copyBtn.dataset.copy);
+          }
+        });
+
+        const goldInput = document.getElementById('goldAmount');
+        if (goldInput) goldInput.addEventListener('input', calcBuy);
+
+        document.querySelectorAll('.chip[data-gold]').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            if (goldInput) goldInput.value = chip.dataset.gold;
+            calcBuy();
+          });
+        });
+
+        document.querySelectorAll('.rate-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.rate = Number(btn.dataset.rate) || 0.75;
+            document.querySelectorAll('.rate-btn').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+            calcBuy();
+          });
+        });
+
+        const applyPromoBtn = document.getElementById('applyPromoBtn');
+        const promoInput = document.getElementById('promoInput');
+        const promoMsg = document.getElementById('promoMsg');
+        if (applyPromoBtn) {
+          applyPromoBtn.addEventListener('click', function () {
+            const code = (promoInput && promoInput.value || '').trim().toUpperCase();
+            if (code === 'TALENT10') {
+              state.promoApplied = true;
+              if (promoMsg) { promoMsg.textContent = 'Промокод TALENT10 применён: скидка 10%'; promoMsg.className = 'promo-msg ok'; }
+            } else {
+              state.promoApplied = false;
+              if (promoMsg) { promoMsg.textContent = code ? 'Промокод не найден' : 'Введите промокод TALENT10'; promoMsg.className = 'promo-msg err'; }
+            }
+            calcBuy();
+          });
+        }
+
+        document.querySelectorAll('.pay-item').forEach(function (item) {
+          item.addEventListener('click', function () {
+            state.method = item.dataset.method || 'sbp';
+            document.querySelectorAll('.pay-item').forEach(function (el) {
+              el.classList.toggle('active', el === item);
+            });
+          });
+        });
+
+        const createOrderBtn = document.getElementById('createOrderBtn');
+        if (createOrderBtn) createOrderBtn.addEventListener('click', openPayModal);
+
+        const mCloseBtn = document.getElementById('mCloseBtn');
+        if (mCloseBtn) mCloseBtn.addEventListener('click', closePayModal);
+
+        const mCopyReqBtn = document.getElementById('mCopyReqBtn');
+        if (mCopyReqBtn) {
+          mCopyReqBtn.addEventListener('click', function () {
+            const m = PAY_METHODS[state.method] || PAY_METHODS.sbp;
+            copyText(m.req);
+          });
+        }
+
+        const mConfirmBtn = document.getElementById('mConfirmBtn');
+        if (mConfirmBtn) {
+          mConfirmBtn.addEventListener('click', function () {
+            const calc = calcBuy();
+            const m = PAY_METHODS[state.method] || PAY_METHODS.sbp;
+            state.orders.unshift({
+              type: 'buy',
+              gold: calc.gold,
+              rate: state.rate,
+              promo: state.promoApplied,
+              total: calc.total,
+              methodName: m.name,
+              time: new Date().toLocaleString('ru-RU')
+            });
+            saveOrders();
+            closePayModal();
+            showToast('Заказ сохранён во вкладке «Заказы»');
+            switchTab('orders');
+          });
+        }
+
+        const wdInput = document.getElementById('withdrawNet');
+        if (wdInput) wdInput.addEventListener('input', calcWithdraw);
+
+        const copyListBtn = document.getElementById('copyListPriceBtn');
+        if (copyListBtn) {
+          copyListBtn.addEventListener('click', function () {
+            const wd = calcWithdraw();
+            copyText(String(wd.listPrice));
+          });
+        }
+
+        const submitWithdrawBtn = document.getElementById('submitWithdrawBtn');
+        if (submitWithdrawBtn) {
+          submitWithdrawBtn.addEventListener('click', function () {
+            const wd = calcWithdraw();
+            const skin = (document.getElementById('skinName').value || '').trim();
+            const pattern = (document.getElementById('skinPattern').value || '').trim();
+            const playerId = (document.getElementById('playerId').value || '').trim();
+            if (wd.net <= 0 || !skin || !pattern || !playerId) {
+              showToast('Заполните сумму, скин, паттерн и ID');
+              return;
+            }
+            try { localStorage.setItem(STORAGE_KEYS.playerId, playerId); } catch (_) {}
+            state.orders.unshift({
+              type: 'withdraw',
+              net: wd.net,
+              fee: wd.fee,
+              listPrice: wd.listPrice,
+              skin: skin,
+              pattern: pattern,
+              playerId: playerId,
+              time: new Date().toLocaleString('ru-RU')
+            });
+            saveOrders();
+            showToast('Заявка на вывод добавлена');
+            switchTab('orders');
+          });
+        }
+
+        const clearOrdersBtn = document.getElementById('clearOrdersBtn');
+        if (clearOrdersBtn) {
+          clearOrdersBtn.addEventListener('click', function () {
+            state.orders = [];
+            saveOrders();
+            renderOrders();
+            showToast('История очищена');
+          });
+        }
+
+        document.querySelectorAll('.theme-swatch').forEach(function (btn) {
+          btn.addEventListener('click', function () { applyTheme(btn.dataset.theme); });
+        });
+
+        const animToggle = document.getElementById('animToggle');
+        if (animToggle) {
+          animToggle.addEventListener('change', function () {
+            document.body.classList.toggle('anim-on', animToggle.checked);
+            try { localStorage.setItem(STORAGE_KEYS.anim, animToggle.checked ? '1' : '0'); } catch (_) {}
+          });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        initTelegram();
+        loadState();
+        bindEvents();
+        calcBuy();
+        calcWithdraw();
+        renderOrders();
+        switchTab('buy');
+      });
+    })();
+  </script>
+</body>
+</html>
